@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Content Room OS</title>
+<meta name="claude:search" content="A content operations workspace for a creator and UGC agency. Plan content pillars and ideas, move client deliverables through a production pipeline board and calendar, keep client and creator profiles, track invoices and creator payouts, log post performance and build client reports. Maroon and cream branded app with a dashboard, kanban board, tables and edit forms; a social media content planner and content calendar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap">
+<style>
+/* VOICE work: an agency's daily operating board, dense and calm
+   IDEA the production wall in a studio: cards pinned in status columns, a scorecard beside it
+   PICTURE the live pipeline board, cards moving across eight stages, on the dashboard's first screen
+   COLOUR cream ground, maroon header band and ink, crimson accent for what needs action
+   TYPE Outfit for headings and figures, DM Sans for text
+   LAYOUT maroon band with logo and tabs; figures row; full-width board; coverage and backlog side by side; scorecard. Phone: stacked, board scrolls sideways */
+:root{color-scheme:light dark;--bg:light-dark(#F5EDE1,#170a0d);--card:light-dark(#fffaf2,#23121a);--ink:light-dark(#2b0a12,#f5ede1);--mute:light-dark(#7a5d61,#c3aaa9);--line:light-dark(#e3d4c2,#3d2229);--m:#5C0F1F;--mb:light-dark(#5C0F1F,#e9b8c0);--c:light-dark(#A3213A,#ec6a82);--ct:light-dark(#f6dde1,#4a1824);--soft:light-dark(#efe3d3,#2c1720)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.fig-n{font-family:Outfit,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,4vw,42px);font-weight:700;text-wrap:balance}
+h2{font-size:22px;font-weight:600}
+h3{font-size:16px;font-weight:600;letter-spacing:0}
+a{color:var(--c)}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1320px;margin:0 auto;padding-inline:max(4vw,16px)}
+header{background:var(--m);color:#F5EDE1}
+.top{display:flex;align-items:center;gap:14px;padding-block:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;margin-right:auto}
+.brand img{width:46px;height:46px;border-radius:50%;display:block}
+.brand b{font:700 21px/1 Outfit,sans-serif;letter-spacing:-.01em;display:block}
+.brand small{font-size:13px;opacity:.75}
+.sync{font-size:13px;opacity:.8;white-space:nowrap}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;color:#F5EDE1;text-decoration:none;padding:12px 16px 14px;font-weight:500;border-bottom:3px solid transparent;opacity:.78}
+nav a:hover{opacity:1}
+nav a[aria-current=page]{opacity:1;border-color:#F5EDE1}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:500;white-space:nowrap}
+.btn:hover{border-color:var(--mb)}
+.btn.pri{background:var(--c);color:#fff;border-color:transparent}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.inv{background:#F5EDE1;color:var(--m);border-color:transparent}
+.btn.sm{min-height:34px;padding:0 10px;font-size:14px;border-radius:8px}
+.btn.del{color:var(--c)}
+:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+main{padding-block:28px 64px}
+.head{display:flex;gap:16px;align-items:end;flex-wrap:wrap;margin-bottom:22px}
+.head>div{flex:1 1 420px}
+.lede{color:var(--mute);margin:8px 0 0;max-width:70ch}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:26px}
+.fg{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.fg span{display:block;color:var(--mute);font-size:14px}
+.fig-n{font-size:clamp(26px,3vw,34px);font-weight:600;margin-top:4px;white-space:nowrap}
+.fg.hot{background:var(--m);border-color:var(--m);color:#F5EDE1}.fg.hot span{color:#e9cfc8}
+.sec{margin-top:34px}
+.sec>.sh{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.sec>.sh p{margin:0;color:var(--mute);font-size:14px;flex:1 1 240px}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);gap:10px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x proximity}
+.col{background:var(--soft);border-radius:14px;padding:10px;min-height:180px;scroll-snap-align:start;display:flex;flex-direction:column;gap:8px}
+.col.over{outline:2px dashed var(--c)}
+.col h3{display:flex;justify-content:space-between;align-items:center;padding:2px 4px 4px}
+.col h3 i{font-style:normal;font-size:13px;color:var(--mute);font-weight:500}
+.kc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;text-align:left;width:100%;display:block}
+.kc:hover{border-color:var(--mb)}
+.kc.drag{opacity:.4}
+.kc b{display:block;font-weight:600;font-size:15px;line-height:1.3}
+.kc .meta{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:6px;font-size:13px;color:var(--mute)}
+.kc .late{color:var(--c);font-weight:700}
+.empty{color:var(--mute);font-size:14px;padding:8px 4px}
+.chip{display:inline-block;font-size:12.5px;padding:2px 8px;border-radius:99px;background:var(--soft);white-space:nowrap;line-height:1.5}
+.chip.on{background:var(--ct);color:var(--c);font-weight:600}
+.chip.ok{background:var(--m);color:#F5EDE1}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:24px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.cov{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:10px 12px;align-items:center}
+.cov .nm{font-weight:600;line-height:1.25}
+.cov .nm small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.bar{display:flex;height:22px;border-radius:6px;overflow:hidden;background:var(--soft)}
+.bar i{display:block;height:100%}
+.b1{background:var(--m)}.b2{background:var(--c);opacity:.55}
+.key{display:flex;gap:14px;font-size:13px;color:var(--mute);margin-top:12px;flex-wrap:wrap}
+.key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.bk{list-style:none;margin:0;padding:0}
+.bk li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.bk li:first-child{border-top:0}
+.sc{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:600 16px Outfit,sans-serif;background:var(--ct);color:var(--c)}
+.sc.hi{background:var(--c);color:#fff}
+.bk .t{font-weight:600;line-height:1.3;cursor:pointer}
+.bk .s{font-size:13px;color:var(--mute)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px;white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tbody tr{cursor:pointer}
+tbody tr:hover td{background:var(--soft)}
+td.tt{font-weight:600;min-width:14em}
+.eng{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.eng .bar{width:90px;height:10px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.tools input,.tools select{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 12px;font-size:16px}
+.tools input{flex:1 1 220px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{min-height:42px;padding:0 14px;border:0;background:var(--card);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--m);color:#F5EDE1}
+.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px;cursor:pointer}
+.pc:hover{border-color:var(--mb)}
+.pc p{margin:0}
+.pc .q{font-size:17px;line-height:1.4}
+.pc dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:14px}
+.pc dt{color:var(--mute)}.pc dd{margin:0}
+.pc .rl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;border-top:1px solid var(--line);padding-top:10px;margin-top:auto}
+.pc .rl div{font-size:12.5px;color:var(--mute)}.pc .rl b{display:block;font:600 20px Outfit,sans-serif;color:var(--ink)}
+dialog{border:0;border-radius:18px;padding:0;width:min(760px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(40,5,12,.35)}
+dialog::backdrop{background:rgba(30,6,12,.5)}
+.dh{display:flex;align-items:center;gap:10px;padding:16px 20px;background:var(--m);color:#F5EDE1;position:sticky;top:0;z-index:1}
+.dh h2{flex:1}
+.dh button{background:none;border:0;color:inherit;font-size:28px;line-height:1;width:44px;height:44px;cursor:pointer}
+.fm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;padding:18px 20px}
+.fm label{display:flex;flex-direction:column;gap:5px;font-size:14px;font-weight:500}
+.fm .w{grid-column:1/-1}
+.fm input,.fm select,.fm textarea{font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);font-weight:400}
+.fm textarea{min-height:76px;resize:vertical}
+.fm fieldset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px}
+.fm legend{font-size:14px;font-weight:500;margin-bottom:5px;padding:0}
+.fm fieldset label{flex-direction:row;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-weight:400;cursor:pointer;min-height:38px}
+.fm fieldset input{min-height:0;width:16px;height:16px;accent-color:var(--c)}
+.fm .calc{font-size:14px;color:var(--mute)}
+.df{display:flex;gap:10px;padding:14px 20px;border-top:1px solid var(--line);flex-wrap:wrap;position:sticky;bottom:0;background:var(--card)}
+.df .sp{flex:1}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;display:flex;gap:14px;align-items:center;z-index:9;box-shadow:0 8px 30px rgba(0,0,0,.25);max-width:calc(100vw - 32px)}
+.toast button{background:none;border:0;color:inherit;font-weight:700;text-decoration:underline;cursor:pointer;min-height:36px}
+.note{background:var(--ct);color:var(--ink);border-radius:12px;padding:12px 16px;margin-bottom:18px}
+.foot{color:var(--mute);font-size:13px;margin-top:40px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--line);gap:1px}
+.cal>div{background:var(--card);min-height:112px;padding:6px;display:flex;flex-direction:column;gap:4px}
+.cal .dow{min-height:0;background:var(--soft);font-size:13px;color:var(--mute);font-weight:600;padding:8px}
+.cal .out{background:var(--bg);opacity:.55}
+.cal .td{box-shadow:inset 0 0 0 2px var(--c)}
+.cal .dn{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.cal .busy .dn{color:var(--c);font-weight:700}
+.ev{display:block;width:100%;text-align:left;border:0;border-radius:6px;padding:3px 6px;font-size:12.5px;line-height:1.3;cursor:pointer;background:var(--soft);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ev.due{background:var(--c);color:#fff}
+.ev.post{background:var(--m);color:#F5EDE1}
+.ev.rights{background:var(--ct);color:var(--c)}
+.ev.inv{background:transparent;border:1px solid var(--line)}
+.agenda{display:none;list-style:none;margin:0;padding:0}
+.agenda li{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.agenda li b{font:600 18px Outfit,sans-serif;line-height:1.1}
+.agenda li b small{display:block;font:400 12.5px "DM Sans",sans-serif;color:var(--mute)}
+.agenda li div{display:flex;flex-direction:column;gap:4px}
+.calnav{display:flex;gap:8px;align-items:center}
+.calnav h2{min-width:9.5em;text-align:center}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+.legend .ev{width:auto;cursor:default}
+.prof{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:24px;align-items:start}
+.prof dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:15px}
+.prof dt{color:var(--mute)}.prof dd{margin:0;overflow-wrap:anywhere}
+.back{background:none;border:0;color:var(--c);cursor:pointer;font-weight:600;padding:0;min-height:44px}
+.flag{display:inline-block;font-size:12px;font-weight:700;color:var(--c)}
+.mini{font-size:13px;color:var(--mute)}
+.rep{background:#fff;color:#2b0a12;border-radius:16px;border:1px solid var(--line);padding:clamp(18px,3vw,36px)}
+.rep h2{color:#5C0F1F}
+.rep .rh{display:flex;align-items:center;gap:14px;border-bottom:3px solid #5C0F1F;padding-bottom:14px;margin-bottom:18px}
+.rep .rh img{width:52px;height:52px;border-radius:50%}
+.rep .figs .fg{background:#F5EDE1;border-color:#e3d4c2;color:#2b0a12}.rep .figs .fg span{color:#7a5d61}
+.rep th{color:#7a5d61}.rep td,.rep th{border-color:#e3d4c2}
+.rep tbody tr{cursor:default}.rep tbody tr:hover td{background:none}
+.chk{display:inline-flex;gap:3px;vertical-align:middle}.chk i{width:7px;height:7px;border-radius:2px;background:var(--line)}.chk i.y{background:var(--m)}
+@media(max-width:600px){.cal{display:none}.agenda{display:block}.prof{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.fm{grid-template-columns:minmax(0,1fr)}.cov{grid-template-columns:minmax(0,1fr) auto}.cov .bar{grid-column:1/-1;grid-row:2}.top{padding-block:10px}.brand img{width:40px;height:40px}table{font-size:13px}th,td{padding:7px 5px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 4px;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left;font-weight:400}.stack td.tt{display:block;text-align:left;font-size:15px}.stack td.tt::before{display:none}.stack td:empty{display:none}.eng{justify-content:flex-end}}
+@media(prefers-reduced-motion:no-preference){.kc{transition:transform .15s,border-color .15s}.kc:active{transform:scale(.98)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <a class="brand" href="#dashboard"><img src="logo.png" alt="Content Room logo"><span><b>Content Room</b><small>Content OS</small></span></a>
+    <span class="sync" id="sync">Connecting…</span>
+    <button class="btn inv" id="newBtn" type="button">+ New</button>
+  </div>
+  <nav class="wrap" id="nav" aria-label="Sections">
+    <a href="#dashboard">Dashboard</a><a href="#pipeline">Pipeline</a><a href="#calendar">Calendar</a><a href="#clients">Clients</a><a href="#talent">Talent</a><a href="#payments">Payments</a><a href="#reports">Reports</a><a href="#ideas">Ideas</a><a href="#pillars">Pillars</a><a href="#performance">Performance</a>
+  </nav>
+</header>
+<main class="wrap" id="main"><p class="empty">Loading your workspace…</p></main>
+<dialog id="dlg"><form id="frm" method="dialog"></form></dialog>
+<div id="toastBox"></div>
+<script>
+{
+const ST=["Brief","Scripting","Creating","Editing","Client Review","Delivered","Scheduled","Published"];
+const LIVE=["Delivered","Scheduled","Published"];
+const APPR=["Not sent","Awaiting feedback","Changes requested","Approved"];
+const LANG=["English","Swahili","Sheng","English + Swahili"];
+const USAGE=["Organic only","Paid ads 30 days","Paid ads 90 days","Whitelisting","Perpetual"];
+const OWN=["Founder","Content Lead","Account Manager","Creator"];
+const PLAT=["Instagram","TikTok","LinkedIn","X","YouTube Shorts","Facebook"];
+const FMT=["Short Video","UGC Video","Carousel","Static","Story","Text"];
+const IST=["Inbox","Developing","Ready","Used","Parked"];
+const SRC=["Audience Question","Comment","Competitor Gap","Experience","Research","Trend","Client Brief"];
+const PST=["Active","Testing","Paused"];
+const BRIEF=["Brief confirmed","Deliverables agreed","Payment terms agreed","Revision limit set","Usage rights confirmed","Paid-partnership disclosure"];
+const PAY=["Unpaid","Paid"];
+const CST=["Active","Pitching","Paused","Past"];
+const BILL=["Retainer","Per job"];
+const TST=["Active","Trial","Inactive"];
+const PMETH=["M-Pesa","Bank transfer"];
+const INVST=["Draft","Sent","Paid","Cancelled"];
+const COLS={pillars:"pillars",ideas:"ideas",content:"content",perf:"perf",clients:"clients",talent:"talent",invoices:"invoices"};
+const SCHEMA={
+ content:{label:"content item",f:[["title","Content","text",{w:1,req:1}],["status","Status","select",ST],["owner","Owner (agency point person)","select",OWN],["client","Client / brand","ref","clients"],["talent","Creator / talent","ref","talent"],["due","Delivery due","date"],["publish","Publish date","date"],["approval","Client approval","select",APPR],["language","Content language","select",LANG],["brief","Brief checklist","multi",BRIEF],["revisions","Revisions used","number"],["revLimit","Revision limit","number"],["usage","Usage rights","select",USAGE],["usageEnds","Usage rights end","date"],["fee","Creator fee (KES)","number"],["feeStatus","Creator fee","select",PAY],["feePaidOn","Fee paid on","date"],["payRef","Payment ref (e.g. M-Pesa code)","text"],["pillar","Pillar","ref","pillars"],["idea","Source idea","ref","ideas"],["format","Format","select",FMT],["platforms","Platforms","multi",PLAT],["hook","Hook","textarea",{w:1}],["cta","CTA","text",{w:1}],["asset","Asset URL","url"],["url","Published URL","url"],["repurpose","Repurpose notes","textarea",{w:1}],["notes","Notes","textarea",{w:1}]]},
+ ideas:{label:"idea",f:[["title","Idea","text",{w:1,req:1}],["status","Status","select",IST],["score","Score (1 to 10)","number"],["pillar","Pillar","ref","pillars"],["format","Format","select",FMT],["source","Source","select",SRC],["captured","Captured","date"],["platforms","Platforms","multi",PLAT],["hook","Hook","textarea",{w:1}],["angle","Angle","textarea",{w:1}],["cta","CTA","text",{w:1}],["notes","Notes","textarea",{w:1}]]},
+ pillars:{label:"pillar",f:[["name","Pillar","text",{w:1,req:1}],["status","Status","select",PST],["review","Review date","date"],["promise","Audience promise","textarea",{w:1}],["themes","Core themes","textarea",{w:1}],["cta","Default CTA","text",{w:1}],["formats","Preferred formats","multi",FMT],["notes","Notes","textarea",{w:1}]]},
+ perf:{label:"performance snapshot",f:[["name","Snapshot","text",{w:1,req:1}],["content","Content","ref","content"],["platform","Platform","select",PLAT],["date","Date","date"],["views","Views","number"],["reach","Reach","number"],["likes","Likes","number"],["comments","Comments","number"],["shares","Shares","number"],["saves","Saves","number"],["clicks","Clicks","number"],["followers","Followers gained","number"],["leads","Leads","number"],["watch","Watch %","number"],["notes","Notes","textarea",{w:1}]]},
+ clients:{label:"client",f:[["name","Client / brand","text",{w:1,req:1}],["status","Status","select",CST],["industry","Industry","text"],["contact","Contact person","text"],["phone","Phone","tel"],["email","Email","email"],["billing","Billing","select",BILL],["retainer","Monthly retainer (KES)","number"],["rate","Rate per deliverable (KES)","number"],["terms","Payment terms","text"],["notes","Notes","textarea",{w:1}]]},
+ talent:{label:"creator",f:[["name","Creator / talent","text",{w:1,req:1}],["status","Status","select",TST],["niche","Niche","text"],["location","Location","text"],["handles","Handles","text",{w:1}],["platforms","Platforms","multi",PLAT],["followers","Total followers","number"],["rate","Standard rate per video (KES)","number"],["rateCard","Rate card","textarea",{w:1}],["payMethod","Payment method","select",PMETH],["mpesa","M-Pesa number","tel"],["bank","Bank details","textarea"],["phone","Phone","tel"],["email","Email","email"],["notes","Notes","textarea",{w:1}]]},
+ invoices:{label:"client invoice",f:[["number","Invoice no.","text",{req:1}],["client","Client","ref","clients"],["status","Status","select",INVST],["amount","Amount (KES)","number"],["issued","Issued","date"],["dueDate","Payment due","date"],["paidOn","Paid on","date"],["period","Covers (e.g. Dec retainer)","text"],["notes","Notes","textarea",{w:1}]]}
+};
+const S={};for(const k in COLS)S[k]=[];
+const got={};let db=null,readOnly=false,dl=null,offline=false;
+const now0=new Date();
+const ui={pv:"board",q:"",client:"",status:"",owner:"",ist:"",ipil:"",csel:"",tsel:"",calY:now0.getFullYear(),calM:now0.getMonth(),rc:"",rm:""};
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=v=>{const n=Number(v);return isFinite(n)?n:0};
+const fmtN=n=>Math.round(n).toLocaleString("en-KE");
+const kes=n=>"KES "+fmtN(n);
+const iso=x=>x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");
+const today=()=>iso(new Date());
+const addDays=(s,k)=>{const [y,m,d]=s.split("-").map(Number);return iso(new Date(y,m-1,d+k))};
+const fd=s=>{if(!s)return"";const [y,m,d]=String(s).split("-").map(Number);if(!d)return esc(s);return new Date(y,m-1,d).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:y===new Date().getFullYear()?undefined:"numeric"})};
+const ym=s=>String(s||"").slice(0,7);
+const mLabel=m=>{if(!m)return"All time";const [y,mo]=m.split("-").map(Number);return new Date(y,mo-1,1).toLocaleDateString("en-GB",{month:"long",year:"numeric"})};
+const byId=(c,id)=>S[c].find(x=>x.id===id);
+const pName=id=>byId("pillars",id)?.name||"";
+const cName=id=>byId("content",id)?.title||"";
+const iName=id=>byId("ideas",id)?.title||"";
+const clName=v=>v?(byId("clients",v)?.name||v):"";
+const tName=v=>v?(byId("talent",v)?.name||v):"";
+const eng=r=>{const re=num(r.reach);return re?(num(r.likes)+num(r.comments)+num(r.shares)+num(r.saves))/re*100:null};
+const roll=(cid,month)=>{const ss=S.perf.filter(p=>p.content===cid&&(!month||ym(p.date)===month));const es=ss.map(eng).filter(x=>x!=null);const sum=k=>ss.reduce((a,p)=>a+num(p[k]),0);return{n:ss.length,views:sum("views"),reach:sum("reach"),saves:sum("saves"),leads:sum("leads"),clicks:sum("clicks"),followers:sum("followers"),eng:es.length?es.reduce((a,b)=>a+b,0)/es.length:null}};
+const pct=x=>x==null?"–":x.toFixed(1)+"%";
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const sortT=(a,b)=>String(a.title||a.name||a.number).localeCompare(String(b.title||b.name||b.number));
+const invState=i=>i.status==="Sent"&&i.dueDate&&i.dueDate<today()?"Overdue":(i.status||"Draft");
+const owedFee=c=>num(c.fee)>0&&c.feeStatus!=="Paid";
+const rightsSoon=c=>{if(!c.usageEnds)return null;const t=today();if(c.usageEnds<t)return"expired";if(c.usageEnds<=addDays(t,14))return"soon";return null};
+const revOver=c=>num(c.revLimit)>0&&num(c.revisions)>=num(c.revLimit);
+const payMonth=c=>ym(c.due||c.publish);
+
+function toast(msg,undo){const b=$("#toastBox");b.innerHTML=`<div class="toast" role="status"><span>${esc(msg)}</span>${undo?'<button type="button" id="undoB">Undo</button>':""}</div>`;if(undo)$("#undoB").onclick=()=>{undo();b.innerHTML=""};clearTimeout(toast.t);toast.t=setTimeout(()=>b.innerHTML="",undo?7000:3500)}
+
+async function save(col,obj){if(!db){toast("Saved data is not reachable from this view");return false}if(readOnly){toast("You have view-only access to this workspace");return false}
+ const {id,...body}=obj;const i=S[col].findIndex(x=>x.id===id);const prev=i>=0?S[col][i]:null;if(i>=0)S[col][i]=obj;else S[col].push(obj);render();
+ try{await db.collection(COLS[col]).doc(id).set(body);return true}catch(e){if(i>=0)S[col][i]=prev;else S[col]=S[col].filter(x=>x.id!==id);render();if(e&&e.code==="invalid_argument"){readOnly=true;toast("You have view-only access to this workspace")}else toast("Couldn't save: "+(e&&e.message||"try again"));return false}}
+async function remove(col,id){if(!db||readOnly){toast("You have view-only access to this workspace");return}const old=byId(col,id);S[col]=S[col].filter(x=>x.id!==id);render();
+ try{await db.collection(COLS[col]).doc(id).delete();toast("Deleted "+(old.title||old.name||old.number),()=>save(col,old))}catch(e){S[col].push(old);render();toast("Couldn't delete: "+(e&&e.message||"try again"))}}
+
+/* ---------- shared bits ---------- */
+function flags(c){const f=[];const r=rightsSoon(c);if(r)f.push(`<span class="chip on">Rights ${r==="expired"?"expired":"end "+fd(c.usageEnds)}</span>`);if(num(c.revLimit)>0)f.push(`<span class="chip ${revOver(c)?"on":""}">Rev ${num(c.revisions)}/${num(c.revLimit)}</span>`);const b=(c.brief||[]).length;if(b||LIVE.includes(c.status)||c.client)f.push(`<span class="chip ${b<BRIEF.length&&ST.indexOf(c.status)>=4?"on":""}" title="Brief checklist">Brief ${b}/${BRIEF.length}</span>`);return f.join("")}
+function card(c){const t=today();const late=c.due&&c.due<t&&!LIVE.includes(c.status);const r=roll(c.id);
+ return `<button type="button" class="kc" draggable="true" data-id="${esc(c.id)}" data-c="content"><b>${esc(c.title)}</b><span class="meta">${c.client?`<span>${esc(clName(c.client))}</span>`:""}${c.talent?`<span>${esc(tName(c.talent))}</span>`:""}${c.due?`<span class="${late?"late":""}">Due ${fd(c.due)}</span>`:c.publish?`<span>Post ${fd(c.publish)}</span>`:""}${c.fee?`<span>${kes(c.fee)}${c.feeStatus==="Paid"?" paid":""}</span>`:""}</span><span class="meta">${c.approval?`<span class="chip ${c.approval==="Approved"?"ok":c.approval==="Changes requested"?"on":""}">${esc(c.approval)}</span>`:""}${flags(c)}${r.eng!=null?`<span class="chip ok">${pct(r.eng)} eng.</span>`:""}</span><span class="meta">${esc(c.format||"")}${c.owner?" · "+esc(c.owner):""}</span></button>`}
+function board(list){return `<div class="board" id="board">${ST.map(s=>{const items=list.filter(c=>(c.status||"Brief")===s);return `<section class="col" data-st="${esc(s)}"><h3>${esc(s)} <i>${items.length}</i></h3>${items.map(card).join("")||'<div class="empty">Drop a card here</div>'}</section>`}).join("")}</div>`}
+function contentTable(L,month){return `<div class="panel scroll"><table class="stack"><thead><tr><th>Content</th><th>Creator</th><th>Stage</th><th>Due</th><th>Approval</th><th class="n">Views</th><th class="n">Eng.</th></tr></thead><tbody>${L.map(c=>{const r=roll(c.id,month);return `<tr data-id="${esc(c.id)}" data-c="content"><td class="tt">${esc(c.title)}</td><td data-l="Creator">${esc(tName(c.talent))}</td><td data-l="Stage"><span class="chip ${c.status==="Published"?"ok":""}">${esc(c.status||"")}</span></td><td data-l="Due" style="white-space:nowrap">${fd(c.due)}</td><td data-l="Approval">${esc(c.approval||"")}</td><td class="n" data-l="Views">${r.n?fmtN(r.views):""}</td><td class="n" data-l="Engagement">${pct(r.eng)}</td></tr>`}).join("")||'<tr><td colspan="7" class="empty">No content yet.</td></tr>'}</tbody></table></div>`}
+const fig=(l,v,hot)=>`<div class="fg${hot?" hot":""}"><span>${l}</span><div class="fig-n">${v}</div></div>`;
+
+/* ---------- dashboard ---------- */
+function dashboard(){const t=today(),wk=addDays(t,7);const C=S.content;
+ const prod=C.filter(c=>!LIVE.includes(c.status));const due=prod.filter(c=>c.due&&c.due<=wk);const late=prod.filter(c=>c.due&&c.due<t);
+ const wait=C.filter(c=>c.approval==="Awaiting feedback"||c.approval==="Changes requested");
+ const owed=C.filter(c=>owedFee(c)&&LIVE.includes(c.status)).reduce((a,c)=>a+num(c.fee),0);
+ const fromCl=S.invoices.filter(i=>["Sent","Overdue"].includes(invState(i))).reduce((a,i)=>a+num(i.amount),0);
+ const es=S.perf.map(eng).filter(x=>x!=null);const avg=es.length?es.reduce((a,b)=>a+b,0)/es.length:null;
+ const pub=C.filter(c=>c.status==="Published").length;
+ const best=C.map(c=>({c,r:roll(c.id)})).filter(x=>x.r.eng!=null).sort((a,b)=>b.r.eng-a.r.eng)[0];
+ const finding=C.length?`${prod.length} piece${prod.length===1?"":"s"} in production, ${pub} published${best?`. Best performer: “${best.c.title}” at ${pct(best.r.eng)} engagement`:""}.`:"Add your first content item to start the board.";
+ const backlog=S.ideas.filter(i=>!["Used","Parked"].includes(i.status)&&!S.content.some(c=>c.idea===i.id)).sort((a,b)=>num(b.score)-num(a.score));
+ const cov=S.pillars.map(p=>({p,i:S.ideas.filter(x=>x.pillar===p.id).length,c:S.content.filter(x=>x.pillar===p.id).length}));const mx=Math.max(1,...cov.map(x=>x.i+x.c));
+ const rights=C.filter(c=>rightsSoon(c));const overdueInv=S.invoices.filter(i=>invState(i)==="Overdue");const revs=C.filter(c=>revOver(c)&&!LIVE.includes(c.status));
+ const alerts=[late.length&&`<b>${late.length} deliverable${late.length===1?" is":"s are"} past delivery due:</b> ${late.map(c=>esc(c.title)).join(", ")}`,rights.length&&`<b>Usage rights ending or expired:</b> ${rights.map(c=>esc(c.title)+" ("+fd(c.usageEnds)+")").join(", ")}`,overdueInv.length&&`<b>${overdueInv.length} client invoice${overdueInv.length===1?" is":"s are"} overdue:</b> ${overdueInv.map(i=>esc(i.number)+" · "+esc(clName(i.client))+" · "+kes(i.amount)).join(", ")}`,revs.length&&`<b>At revision limit:</b> ${revs.map(c=>esc(c.title)).join(", ")}`].filter(Boolean);
+ return `<div class="head"><div><h1>This week at Content Room</h1><p class="lede">${esc(finding)}</p></div><button class="btn pri" type="button" data-new="content">+ Content item</button></div>
+ ${alerts.map(a=>`<div class="note">${a}</div>`).join("")}
+ <div class="figs">${fig("In production",prod.length,1)}${fig("Due in the next 7 days",due.length)}${fig("Waiting on client",wait.length)}${fig("Owed to creators",kes(owed))}${fig("Due from clients",kes(fromCl))}${fig("Avg engagement",pct(avg))}</div>
+ <section class="sec"><div class="sh"><h2>Pipeline board</h2><p>Drag a card to change its stage, or tap it to edit. Mark Delivered at client handoff, Published once it's live.</p></div>${board(C)}</section>
+ <div class="two sec"><section class="panel"><div class="sh" style="display:flex;justify-content:space-between;margin-bottom:14px"><h2>Pillar coverage</h2><a href="#pillars">All pillars</a></div>
+ ${cov.length?`<div class="cov">${cov.map(x=>`<div class="nm">${esc(x.p.name)}<small>${esc(x.p.status||"")}${x.p.review?` · review ${fd(x.p.review)}${x.p.review<t?" (due)":""}`:""}</small></div><div class="bar" role="img" aria-label="${x.c} content, ${x.i} ideas"><i class="b1" style="width:${x.c/mx*100}%"></i><i class="b2" style="width:${x.i/mx*100}%"></i></div><div style="white-space:nowrap;font-size:14px">${x.c} · ${x.i}</div>`).join("")}</div><div class="key"><span><i class="b1"></i>Content items</span><span><i class="b2"></i>Ideas</span></div>`:'<p class="empty">No pillars yet.</p>'}</section>
+ <section class="panel"><div class="sh" style="display:flex;justify-content:space-between;margin-bottom:6px"><h2>Idea backlog</h2><a href="#ideas">All ideas</a></div>
+ ${backlog.length?`<ul class="bk">${backlog.slice(0,6).map(i=>`<li><span class="sc ${num(i.score)>=8?"hi":""}">${esc(i.score??"–")}</span><div><div class="t" data-id="${esc(i.id)}" data-c="ideas">${esc(i.title)}</div><div class="s">${esc(i.status||"")} · ${esc(pName(i.pillar))} · ${esc(i.format||"")}</div></div><button class="btn sm" type="button" data-conv="${esc(i.id)}">To pipeline</button></li>`).join("")}</ul>`:'<p class="empty">Every idea is in production. Capture a new one.</p>'}</section></div>
+ <section class="sec"><div class="sh"><h2>Money this month</h2><p>${esc(mLabel(ym(t)))}. Full history on <a href="#payments">Payments</a>.</p></div>${moneyRows([ym(t)])}</section>
+ <section class="sec"><div class="sh"><h2>Performance scorecard</h2><p>Engagement = (likes + comments + shares + saves) ÷ reach, averaged across each item's snapshots.</p></div>${scorecard()}</section>`}
+
+function scorecard(){const rows=S.content.map(c=>({c,r:roll(c.id)})).filter(x=>x.r.n).sort((a,b)=>b.r.eng-a.r.eng);if(!rows.length)return '<p class="empty">Log a performance snapshot to see results here.</p>';const mx=Math.max(...rows.map(x=>x.r.eng||0),1);
+ return `<div class="panel scroll"><table class="stack"><thead><tr><th>Content</th><th>Client</th><th class="n">Snapshots</th><th class="n">Views</th><th class="n">Reach</th><th class="n">Saves</th><th class="n">Leads</th><th class="n">Avg engagement</th></tr></thead><tbody>${rows.map(({c,r})=>`<tr data-id="${esc(c.id)}" data-c="content"><td class="tt">${esc(c.title)}</td><td data-l="Client">${esc(clName(c.client))}</td><td class="n" data-l="Snapshots">${r.n}</td><td class="n" data-l="Views">${fmtN(r.views)}</td><td class="n" data-l="Reach">${fmtN(r.reach)}</td><td class="n" data-l="Saves">${fmtN(r.saves)}</td><td class="n" data-l="Leads">${fmtN(r.leads)}</td><td class="n" data-l="Avg engagement"><span class="eng"><span class="bar"><i class="b1" style="width:${(r.eng||0)/mx*100}%"></i></span>${pct(r.eng)}</span></td></tr>`).join("")}</tbody></table></div>`}
+
+function opts(arr,v,all){return `<option value="">${all}</option>`+arr.map(x=>`<option${x===v?" selected":""}>${esc(x)}</option>`).join("")}
+function refOpts(col,v,all){return `<option value="">${all}</option>`+S[col].slice().sort(sortT).map(x=>`<option value="${esc(x.id)}"${x.id===v?" selected":""}>${esc(x.title||x.name)}</option>`).join("")}
+
+/* ---------- pipeline ---------- */
+function pipeline(){const q=ui.q.toLowerCase();
+ const L=S.content.filter(c=>(!q||[c.title,clName(c.client),tName(c.talent),c.hook].join(" ").toLowerCase().includes(q))&&(!ui.client||c.client===ui.client)&&(!ui.status||c.status===ui.status)&&(!ui.owner||c.owner===ui.owner));
+ const fees=L.reduce((a,c)=>a+num(c.fee),0);
+ return `<div class="head"><div><h1>Content pipeline</h1><p class="lede">Every creator deliverable from brief to delivery. Tick the brief checklist before delivery. Use Delivery due for client handoff and Publish date only when it will actually post.</p></div><button class="btn pri" type="button" data-new="content">+ Content item</button></div>
+ <div class="tools"><input id="q" type="search" placeholder="Search content, client, talent" value="${esc(ui.q)}" aria-label="Search"><select id="fClient" aria-label="Client">${refOpts("clients",ui.client,"All clients")}</select><select id="fStatus" aria-label="Status">${opts(ST,ui.status,"All stages")}</select><select id="fOwner" aria-label="Owner">${opts(OWN,ui.owner,"All owners")}</select><span class="seg"><button type="button" data-pv="board" aria-pressed="${ui.pv==="board"}">Board</button><button type="button" data-pv="table" aria-pressed="${ui.pv==="table"}">Table</button></span><button class="btn exp" type="button" data-exp="content" hidden>Export CSV</button></div>
+ <p class="lede" style="margin:-4px 0 14px">${L.length} item${L.length===1?"":"s"} · ${kes(fees)} in creator fees</p>
+ ${ui.pv==="board"?board(L):`<div class="panel scroll"><table class="stack"><thead><tr><th>Content</th><th>Client / brand</th><th>Creator / talent</th><th>Stage</th><th>Client approval</th><th>Delivery due</th><th class="n">Fee (KES)</th><th>Fee</th><th>Brief</th><th>Revisions</th><th>Usage rights</th><th>Owner</th><th class="n">Eng.</th></tr></thead><tbody>${L.sort((a,b)=>ST.indexOf(a.status)-ST.indexOf(b.status)).map(c=>{const r=rightsSoon(c);return `<tr data-id="${esc(c.id)}" data-c="content"><td class="tt">${esc(c.title)}</td><td data-l="Client">${esc(clName(c.client))}</td><td data-l="Talent">${esc(tName(c.talent))}</td><td data-l="Stage"><span class="chip ${c.status==="Published"?"ok":""}">${esc(c.status||"")}</span></td><td data-l="Approval">${esc(c.approval||"")}</td><td data-l="Due" style="white-space:nowrap">${fd(c.due)}</td><td class="n" data-l="Fee">${c.fee?fmtN(c.fee):""}</td><td data-l="Fee status">${c.fee?esc(c.feeStatus||"Unpaid"):""}</td><td data-l="Brief">${(c.brief||[]).length}/${BRIEF.length}</td><td data-l="Revisions">${num(c.revLimit)?`<span class="${revOver(c)?"flag":""}">${num(c.revisions)}/${num(c.revLimit)}</span>`:""}</td><td data-l="Usage">${esc(c.usage||"")}${r?` <span class="flag">${r==="expired"?"expired":"ends "+fd(c.usageEnds)}</span>`:""}</td><td data-l="Owner">${esc(c.owner||"")}</td><td class="n" data-l="Engagement">${pct(roll(c.id).eng)}</td></tr>`}).join("")||'<tr><td colspan="13" class="empty">Nothing matches these filters.</td></tr>'}</tbody></table></div>`}`}
+
+/* ---------- calendar ---------- */
+function events(){const E=[];for(const c of S.content){if(c.due)E.push({d:c.due,k:"due",t:"Due: "+c.title,id:c.id,c:"content"});if(c.publish)E.push({d:c.publish,k:"post",t:"Post: "+c.title,id:c.id,c:"content"});if(c.usageEnds)E.push({d:c.usageEnds,k:"rights",t:"Rights end: "+c.title,id:c.id,c:"content"})}
+ for(const i of S.invoices)if(i.dueDate&&!["Paid","Cancelled"].includes(i.status))E.push({d:i.dueDate,k:"inv",t:"Invoice "+i.number+" due · "+clName(i.client),id:i.id,c:"invoices"});return E}
+function calendar(){const y=ui.calY,m=ui.calM;const first=new Date(y,m,1);const start=new Date(y,m,1-((first.getDay()+6)%7));const t=today();const E=events();const by={};for(const e of E)(by[e.d]=by[e.d]||[]).push(e);
+ const ev=e=>`<button type="button" class="ev ${e.k}" data-id="${esc(e.id)}" data-c="${e.c}" title="${esc(e.t)}">${esc(e.t)}</button>`;
+ const cells=[];for(let i=0;i<42;i++){const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i);if(i>=35&&d.getMonth()!==m)break;const s=iso(d);const es=by[s]||[];cells.push(`<div class="${d.getMonth()!==m?"out":""}${s===t?" td":""}${es.length>1?" busy":""}"><span class="dn">${d.getDate()}</span>${es.slice(0,4).map(ev).join("")}${es.length>4?`<span class="mini">+${es.length-4} more</span>`:""}</div>`)}
+ const mk=`${y}-${String(m+1).padStart(2,"0")}`;const days=Object.keys(by).filter(d=>ym(d)===mk).sort();
+ const clash=days.filter(d=>by[d].filter(e=>e.k==="due"||e.k==="post").length>1).length;
+ return `<div class="head"><div><h1>Calendar</h1><p class="lede">Delivery due and publish dates for every job, plus usage-rights end dates and client invoice due dates. ${clash?`<b>${clash} day${clash===1?" has":"s have"} more than one deadline this month.</b>`:"No clashing deadlines this month."}</p></div><div class="calnav"><button class="btn" type="button" data-cal="-1" aria-label="Previous month">‹</button><h2>${esc(mLabel(mk))}</h2><button class="btn" type="button" data-cal="1" aria-label="Next month">›</button><button class="btn sm" type="button" data-cal="0">Today</button></div></div>
+ <div class="legend"><span class="ev due">Delivery due</span><span class="ev post">Publish</span><span class="ev rights">Rights end</span><span class="ev inv">Invoice due</span></div>
+ <div class="cal">${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d=>`<div class="dow">${d}</div>`).join("")}${cells.join("")}</div>
+ <ul class="agenda">${days.map(d=>{const [yy,mm,dd]=d.split("-").map(Number);return `<li><b>${dd}<small>${new Date(yy,mm-1,dd).toLocaleDateString("en-GB",{weekday:"short"})}</small></b><div>${by[d].map(ev).join("")}</div></li>`}).join("")||'<li><span></span><span class="empty">Nothing scheduled this month.</span></li>'}</ul>`}
+
+/* ---------- clients ---------- */
+function clientStats(id,month){const C=S.content.filter(c=>c.client===id);const inM=c=>!month||ym(c.due||c.publish)===month;const CM=C.filter(inM);
+ const rs=CM.map(c=>roll(c.id,month));const es=rs.map(r=>r.eng).filter(x=>x!=null);const I=S.invoices.filter(i=>i.client===id);
+ return{C,CM,active:C.filter(c=>!LIVE.includes(c.status)).length,pub:C.filter(c=>c.status==="Published").length,views:rs.reduce((a,r)=>a+r.views,0),reach:rs.reduce((a,r)=>a+r.reach,0),leads:rs.reduce((a,r)=>a+r.leads,0),eng:es.length?es.reduce((a,b)=>a+b,0)/es.length:null,invoiced:I.filter(i=>i.status!=="Cancelled").reduce((a,i)=>a+num(i.amount),0),outstanding:I.filter(i=>["Sent","Overdue"].includes(invState(i))).reduce((a,i)=>a+num(i.amount),0),I}}
+function clients(){if(ui.csel&&byId("clients",ui.csel))return clientProfile(byId("clients",ui.csel));
+ const loose=[...new Set(S.content.map(c=>c.client).filter(v=>v&&!byId("clients",v)))];
+ return `<div class="head"><div><h1>Clients</h1><p class="lede">Every brand you work with, their billing, and what's in production for them. Tap a client for their deliverables, results and invoices.</p></div><button class="btn pri" type="button" data-new="clients">+ Client</button></div>
+ ${loose.length?`<div class="note">Some jobs name a client that has no profile yet: ${loose.map(esc).join(", ")}. Add a profile with the same name, then pick it on those jobs.</div>`:""}
+ <div class="pg">${S.clients.slice().sort(sortT).map(cl=>{const s=clientStats(cl.id);return `<article class="pc" data-open-client="${esc(cl.id)}" tabindex="0"><div style="display:flex;justify-content:space-between;gap:10px;align-items:start"><h2>${esc(cl.name)}</h2><span class="chip ${cl.status==="Active"?"ok":"on"}">${esc(cl.status||"")}</span></div><dl><dt>Contact</dt><dd>${esc(cl.contact||"")}${cl.phone?" · "+esc(cl.phone):""}</dd><dt>Billing</dt><dd>${esc(cl.billing||"")}${cl.billing==="Retainer"&&cl.retainer?" · "+kes(cl.retainer)+"/month":cl.rate?" · "+kes(cl.rate)+" per job":""}</dd>${cl.industry?`<dt>Industry</dt><dd>${esc(cl.industry)}</dd>`:""}</dl><div class="rl"><div><b>${s.active}</b>Active</div><div><b>${s.pub}</b>Published</div><div><b>${pct(s.eng)}</b>Avg eng.</div><div><b style="font-size:15px">${s.outstanding?kes(s.outstanding):"–"}</b>Owed</div></div></article>`}).join("")||'<div class="panel"><h3>No clients yet</h3><p class="mini">Add your first brand to start linking jobs, invoices and reports to it.</p><button class="btn pri" type="button" data-new="clients">+ Client</button></div>'}</div>`}
+function clientProfile(cl){const s=clientStats(cl.id);
+ return `<button class="back" type="button" data-back="csel">‹ All clients</button><div class="head"><div><h1>${esc(cl.name)}</h1><p class="lede">${esc([cl.status,cl.industry,cl.billing==="Retainer"&&cl.retainer?"Retainer "+kes(cl.retainer)+"/month":cl.rate?kes(cl.rate)+" per deliverable":""].filter(Boolean).join(" · "))}</p></div><button class="btn" type="button" data-edit="clients" data-eid="${esc(cl.id)}">Edit client</button><button class="btn" type="button" data-report="${esc(cl.id)}">Build report</button><button class="btn pri" type="button" data-newfor="${esc(cl.id)}">+ Job for ${esc(cl.name)}</button></div>
+ <div class="figs">${fig("Active jobs",s.active,1)}${fig("Published",s.pub)}${fig("Views",fmtN(s.views))}${fig("Avg engagement",pct(s.eng))}${fig("Invoiced",kes(s.invoiced))}${fig("Outstanding",kes(s.outstanding))}</div>
+ <div class="prof"><section class="panel"><h2 style="margin-bottom:12px">Details</h2><dl><dt>Contact</dt><dd>${esc(cl.contact||"–")}</dd><dt>Phone</dt><dd>${esc(cl.phone||"–")}</dd><dt>Email</dt><dd>${esc(cl.email||"–")}</dd><dt>Payment terms</dt><dd>${esc(cl.terms||"–")}</dd><dt>Notes</dt><dd>${esc(cl.notes||"–")}</dd></dl></section>
+ <section><h2 style="margin-bottom:12px">Deliverables</h2>${contentTable(s.C.slice().sort((a,b)=>ST.indexOf(a.status)-ST.indexOf(b.status)))}
+ <div class="sh" style="display:flex;justify-content:space-between;align-items:center;margin:24px 0 12px"><h2>Invoices</h2><button class="btn sm" type="button" data-newinv="${esc(cl.id)}">+ Invoice</button></div>${invTable(s.I)}</section></div>`}
+
+/* ---------- talent ---------- */
+function talent(){if(ui.tsel&&byId("talent",ui.tsel))return talentProfile(byId("talent",ui.tsel));
+ return `<div class="head"><div><h1>Talent roster</h1><p class="lede">Your creators: niche, reach, rates and how to pay them. Tap a creator for their jobs and what they're owed.</p></div><button class="btn pri" type="button" data-new="talent">+ Creator</button></div>
+ <div class="panel scroll"><table class="stack"><thead><tr><th>Creator</th><th>Niche</th><th>Platforms</th><th class="n">Followers</th><th class="n">Rate (KES)</th><th>Pay via</th><th class="n">Jobs</th><th class="n">Owed (KES)</th><th>Status</th></tr></thead><tbody>${S.talent.slice().sort(sortT).map(p=>{const J=S.content.filter(c=>c.talent===p.id);const ow=J.filter(owedFee).reduce((a,c)=>a+num(c.fee),0);return `<tr data-open-talent="${esc(p.id)}"><td class="tt">${esc(p.name)}<div class="mini" style="font-weight:400">${esc(p.handles||"")}</div></td><td data-l="Niche">${esc(p.niche||"")}</td><td data-l="Platforms">${esc((p.platforms||[]).join(", "))}</td><td class="n" data-l="Followers">${p.followers?fmtN(p.followers):""}</td><td class="n" data-l="Rate">${p.rate?fmtN(p.rate):""}</td><td data-l="Pay via">${esc(p.payMethod||"")}</td><td class="n" data-l="Jobs">${J.length}</td><td class="n" data-l="Owed">${ow?`<span class="flag">${fmtN(ow)}</span>`:"–"}</td><td data-l="Status">${esc(p.status||"")}</td></tr>`}).join("")||'<tr><td colspan="9" class="empty">No creators yet. Add one to assign them to jobs.</td></tr>'}</tbody></table></div>
+ <p class="mini">Payment details are visible to everyone who can open this workspace.</p>`}
+function talentProfile(p){const J=S.content.filter(c=>c.talent===p.id);const paid=J.filter(c=>c.feeStatus==="Paid").reduce((a,c)=>a+num(c.fee),0);const ow=J.filter(owedFee).reduce((a,c)=>a+num(c.fee),0);const es=J.map(c=>roll(c.id).eng).filter(x=>x!=null);
+ return `<button class="back" type="button" data-back="tsel">‹ All creators</button><div class="head"><div><h1>${esc(p.name)}</h1><p class="lede">${esc([p.niche,p.location,p.handles].filter(Boolean).join(" · "))}</p></div><button class="btn" type="button" data-edit="talent" data-eid="${esc(p.id)}">Edit creator</button></div>
+ <div class="figs">${fig("Jobs",J.length,1)}${fig("Followers",p.followers?fmtN(p.followers):"–")}${fig("Standard rate",p.rate?kes(p.rate):"–")}${fig("Paid to date",kes(paid))}${fig("Owed",kes(ow))}${fig("Avg engagement",es.length?pct(es.reduce((a,b)=>a+b,0)/es.length):"–")}</div>
+ <div class="prof"><section class="panel"><h2 style="margin-bottom:12px">Details</h2><dl><dt>Platforms</dt><dd>${esc((p.platforms||[]).join(", ")||"–")}</dd><dt>Rate card</dt><dd style="white-space:pre-line">${esc(p.rateCard||"–")}</dd><dt>Pay via</dt><dd>${esc(p.payMethod||"–")}</dd><dt>M-Pesa</dt><dd>${esc(p.mpesa||"–")}</dd><dt>Bank</dt><dd style="white-space:pre-line">${esc(p.bank||"–")}</dd><dt>Phone</dt><dd>${esc(p.phone||"–")}</dd><dt>Email</dt><dd>${esc(p.email||"–")}</dd><dt>Notes</dt><dd>${esc(p.notes||"–")}</dd></dl></section>
+ <section><h2 style="margin-bottom:12px">Jobs</h2>${payoutTable(J)}</section></div>`}
+
+/* ---------- payments ---------- */
+function invTable(L){return `<div class="panel scroll"><table class="stack"><thead><tr><th>Invoice</th><th>Client</th><th>Covers</th><th>Issued</th><th>Due</th><th class="n">Amount (KES)</th><th>Status</th><th></th></tr></thead><tbody>${L.slice().sort((a,b)=>String(b.issued).localeCompare(String(a.issued))).map(i=>{const st=invState(i);return `<tr data-id="${esc(i.id)}" data-c="invoices"><td class="tt">${esc(i.number)}</td><td data-l="Client">${esc(clName(i.client))}</td><td data-l="Covers">${esc(i.period||"")}</td><td data-l="Issued" style="white-space:nowrap">${fd(i.issued)}</td><td data-l="Due" style="white-space:nowrap">${fd(i.dueDate)}</td><td class="n" data-l="Amount">${fmtN(num(i.amount))}</td><td data-l="Status"><span class="chip ${st==="Paid"?"ok":st==="Overdue"?"on":""}">${esc(st)}</span></td><td>${["Sent","Overdue","Draft"].includes(st)?`<button class="btn sm" type="button" data-invpaid="${esc(i.id)}">Mark paid</button>`:""}</td></tr>`}).join("")||'<tr><td colspan="8" class="empty">No invoices yet.</td></tr>'}</tbody></table></div>`}
+function payoutTable(L){return `<div class="panel scroll"><table class="stack"><thead><tr><th>Job</th><th>Creator</th><th>Client</th><th>Stage</th><th class="n">Fee (KES)</th><th>Status</th><th>Paid on</th><th>Ref</th><th></th></tr></thead><tbody>${L.filter(c=>num(c.fee)>0).sort((a,b)=>(a.feeStatus==="Paid")-(b.feeStatus==="Paid")||String(a.due).localeCompare(String(b.due))).map(c=>`<tr data-id="${esc(c.id)}" data-c="content"><td class="tt">${esc(c.title)}</td><td data-l="Creator">${esc(tName(c.talent))}</td><td data-l="Client">${esc(clName(c.client))}</td><td data-l="Stage">${esc(c.status||"")}</td><td class="n" data-l="Fee">${fmtN(num(c.fee))}</td><td data-l="Status"><span class="chip ${c.feeStatus==="Paid"?"ok":LIVE.includes(c.status)?"on":""}">${c.feeStatus==="Paid"?"Paid":LIVE.includes(c.status)?"Owed":"Not yet due"}</span></td><td data-l="Paid on" style="white-space:nowrap">${fd(c.feePaidOn)}</td><td data-l="Ref">${esc(c.payRef||"")}</td><td>${c.feeStatus==="Paid"?"":`<button class="btn sm" type="button" data-feepaid="${esc(c.id)}">Mark paid</button>`}</td></tr>`).join("")||'<tr><td colspan="9" class="empty">Add a creator fee to a job to track it here.</td></tr>'}</tbody></table></div>`}
+function moneyRows(months){const rows=months.map(m=>{const inv=S.invoices.filter(i=>i.status!=="Cancelled"&&ym(i.issued)===m);const C=S.content.filter(c=>num(c.fee)>0&&payMonth(c)===m);
+ const billed=inv.reduce((a,i)=>a+num(i.amount),0),coll=S.invoices.filter(i=>i.status==="Paid"&&ym(i.paidOn||i.issued)===m).reduce((a,i)=>a+num(i.amount),0),fees=C.reduce((a,c)=>a+num(c.fee),0),paid=C.filter(c=>c.feeStatus==="Paid").reduce((a,c)=>a+num(c.fee),0);return{m,billed,coll,fees,paid}});
+ return `<div class="panel scroll"><table class="stack"><thead><tr><th>Month</th><th class="n">Invoiced</th><th class="n">Collected</th><th class="n">Creator fees</th><th class="n">Fees paid</th><th class="n">Fees unpaid</th><th class="n">Gross margin</th></tr></thead><tbody>${rows.map(r=>`<tr style="cursor:default"><td class="tt">${esc(mLabel(r.m))}</td><td class="n" data-l="Invoiced">${kes(r.billed)}</td><td class="n" data-l="Collected">${kes(r.coll)}</td><td class="n" data-l="Creator fees">${kes(r.fees)}</td><td class="n" data-l="Fees paid">${kes(r.paid)}</td><td class="n" data-l="Fees unpaid">${r.fees-r.paid?`<span class="flag">${kes(r.fees-r.paid)}</span>`:kes(0)}</td><td class="n" data-l="Gross margin"><b>${kes(r.billed-r.fees)}</b></td></tr>`).join("")}</tbody></table></div>`}
+function payments(){const t=today();const ms=new Set([ym(t)]);S.invoices.forEach(i=>{if(i.issued)ms.add(ym(i.issued));if(i.paidOn)ms.add(ym(i.paidOn))});S.content.forEach(c=>{if(num(c.fee)>0&&payMonth(c))ms.add(payMonth(c))});const months=[...ms].sort().reverse().slice(0,12);
+ const owed=S.content.filter(c=>owedFee(c)&&LIVE.includes(c.status)).reduce((a,c)=>a+num(c.fee),0),committed=S.content.filter(c=>owedFee(c)&&!LIVE.includes(c.status)).reduce((a,c)=>a+num(c.fee),0);
+ const out=S.invoices.filter(i=>invState(i)==="Sent").reduce((a,i)=>a+num(i.amount),0),od=S.invoices.filter(i=>invState(i)==="Overdue").reduce((a,i)=>a+num(i.amount),0);
+ return `<div class="head"><div><h1>Payments</h1><p class="lede">Client invoices in, creator fees out. A creator fee counts as owed once the job is Delivered, Scheduled or Published. Monthly fees are grouped by delivery due date.</p></div><button class="btn pri" type="button" data-new="invoices">+ Invoice</button></div>
+ <div class="figs">${fig("Owed to creators now",kes(owed),1)}${fig("Fees on jobs in production",kes(committed))}${fig("Invoices awaiting payment",kes(out))}${fig("Overdue from clients",kes(od))}</div>
+ <section class="sec"><div class="sh"><h2>By month</h2><p>Gross margin = invoiced minus creator fees for the month.</p></div>${moneyRows(months)}</section>
+ <section class="sec"><div class="sh"><h2>Creator payouts</h2><button class="btn exp" type="button" data-exp="content" hidden>Export CSV</button></div>${payoutTable(S.content)}</section>
+ <section class="sec"><div class="sh"><h2>Client invoices</h2><button class="btn exp" type="button" data-exp="invoices" hidden>Export CSV</button></div>${invTable(S.invoices)}</section>`}
+
+/* ---------- reports ---------- */
+function reportData(){const cl=byId("clients",ui.rc);if(!cl)return null;const m=ui.rm;const s=clientStats(cl.id,m);const items=s.CM.map(c=>({c,r:roll(c.id,m)}));const best=items.filter(x=>x.r.eng!=null).sort((a,b)=>b.r.eng-a.r.eng)[0];
+ return{cl,m,s,items,best,delivered:s.CM.filter(c=>LIVE.includes(c.status)).length,published:s.CM.filter(c=>c.status==="Published").length,clicks:items.reduce((a,x)=>a+x.r.clicks,0),followers:items.reduce((a,x)=>a+x.r.followers,0)}}
+function reportHTML(d,logo){const F=(l,v)=>`<div class="fg"><span>${l}</span><div class="fig-n">${v}</div></div>`;
+ return `<div class="rh">${logo}<div><h2>${esc(d.cl.name)} · content report</h2><div class="mini">${esc(mLabel(d.m))} · prepared by Content Room on ${fd(today())}</div></div></div>
+ <div class="figs">${F("Deliverables",d.s.CM.length)}${F("Delivered",d.delivered)}${F("Published",d.published)}${F("Views",fmtN(d.s.views))}${F("Reach",fmtN(d.s.reach))}${F("Avg engagement",pct(d.s.eng))}${F("Clicks",fmtN(d.clicks))}${F("Leads",fmtN(d.s.leads))}</div>
+ ${d.best?`<p><b>Top performer:</b> “${esc(d.best.c.title)}” at ${pct(d.best.r.eng)} engagement and ${fmtN(d.best.r.views)} views.</p>`:""}
+ <table><thead><tr><th>Content</th><th>Format</th><th>Platforms</th><th>Status</th><th class="n">Views</th><th class="n">Reach</th><th class="n">Saves</th><th class="n">Eng.</th></tr></thead><tbody>${d.items.map(({c,r})=>`<tr><td>${esc(c.title)}</td><td>${esc(c.format||"")}</td><td>${esc((c.platforms||[]).join(", "))}</td><td>${esc(c.status||"")}</td><td class="n">${r.n?fmtN(r.views):"–"}</td><td class="n">${r.n?fmtN(r.reach):"–"}</td><td class="n">${r.n?fmtN(r.saves):"–"}</td><td class="n">${pct(r.eng)}</td></tr>`).join("")||'<tr><td colspan="8">No deliverables in this period.</td></tr>'}</tbody></table>
+ <p class="mini" style="margin-top:14px">Engagement = (likes + comments + shares + saves) ÷ reach. Deliverables are counted by delivery due date (or publish date); results by snapshot date.</p>`}
+function reports(){const ms=new Set([ym(today())]);S.content.forEach(c=>{if(c.due)ms.add(ym(c.due));if(c.publish)ms.add(ym(c.publish))});S.perf.forEach(p=>{if(p.date)ms.add(ym(p.date))});const months=[...ms].filter(Boolean).sort().reverse();
+ if(!ui.rc&&S.clients.length)ui.rc=S.clients.slice().sort(sortT)[0].id;const d=reportData();
+ return `<div class="head"><div><h1>Client reports</h1><p class="lede">Pick a client and month for a clean performance summary. Copy it into an email or WhatsApp, or download it as a page you can print to PDF.</p></div></div>
+ <div class="tools"><select id="rC" aria-label="Client">${refOpts("clients",ui.rc,"Choose a client")}</select><select id="rM" aria-label="Month"><option value="">All time</option>${months.map(m=>`<option value="${m}"${m===ui.rm?" selected":""}>${esc(mLabel(m))}</option>`).join("")}</select>${d?`<button class="btn" type="button" id="copyR">Copy summary</button><button class="btn pri exp" type="button" id="dlR" hidden>Download report</button>`:""}</div>
+ ${d?`<div class="rep">${reportHTML(d,'<img src="logo.png" alt="">')}</div>`:`<div class="panel"><h3>No clients yet</h3><p class="mini">Reports are built per client. Add a client and link jobs to them first.</p><a class="btn pri" href="#clients">Go to Clients</a></div>`}`}
+function reportText(d){return [`${d.cl.name} · content report · ${mLabel(d.m)}`,`Prepared by Content Room`,"",`Deliverables: ${d.s.CM.length} (${d.delivered} delivered, ${d.published} published)`,`Views: ${fmtN(d.s.views)} · Reach: ${fmtN(d.s.reach)} · Avg engagement: ${pct(d.s.eng)}`,`Clicks: ${fmtN(d.clicks)} · Leads: ${fmtN(d.s.leads)} · Followers gained: ${fmtN(d.followers)}`,d.best?`Top performer: ${d.best.c.title} (${pct(d.best.r.eng)} engagement, ${fmtN(d.best.r.views)} views)`:"","",...d.items.map(({c,r})=>`• ${c.title} [${c.status||""}]${r.n?` · ${fmtN(r.views)} views · ${pct(r.eng)} eng.`:""}`)].filter((l,i,a)=>l!==""||a[i-1]!=="").join("\n")}
+async function logoData(){try{const b=await (await fetch("logo.png")).blob();return await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=()=>r("");f.readAsDataURL(b)})}catch(e){return""}}
+
+/* ---------- ideas / pillars / performance ---------- */
+function ideas(){const L=S.ideas.filter(i=>(!ui.ist||i.status===ui.ist)&&(!ui.ipil||i.pillar===ui.ipil)).sort((a,b)=>IST.indexOf(a.status)-IST.indexOf(b.status)||num(b.score)-num(a.score));
+ return `<div class="head"><div><h1>Content ideas</h1><p class="lede">Capture hooks, angles and client asks before they get lost. Send a ready idea to the pipeline and it carries its pillar, format, platforms, hook and CTA with it.</p></div><button class="btn pri" type="button" data-new="ideas">+ Idea</button></div>
+ <div class="tools"><select id="fIst" aria-label="Status">${opts(IST,ui.ist,"All statuses")}</select><select id="fIpil" aria-label="Pillar">${refOpts("pillars",ui.ipil,"All pillars")}</select><button class="btn exp" type="button" data-exp="ideas" hidden>Export CSV</button></div>
+ <div class="panel scroll"><table class="stack"><thead><tr><th>Idea</th><th class="n">Score</th><th>Status</th><th>Pillar</th><th>Format</th><th>Platforms</th><th>Source</th><th>Captured</th><th>In pipeline</th><th></th></tr></thead><tbody>${L.map(i=>{const c=S.content.find(c=>c.idea===i.id);return `<tr data-id="${esc(i.id)}" data-c="ideas"><td class="tt">${esc(i.title)}<div style="font-weight:400;color:var(--mute);font-size:13.5px;margin-top:3px">${esc(i.hook||"")}</div></td><td class="n" data-l="Score">${esc(i.score??"")}</td><td data-l="Status"><span class="chip ${i.status==="Ready"?"on":""}">${esc(i.status||"")}</span></td><td data-l="Pillar">${esc(pName(i.pillar))}</td><td data-l="Format">${esc(i.format||"")}</td><td data-l="Platforms">${esc((i.platforms||[]).join(", "))}</td><td data-l="Source">${esc(i.source||"")}</td><td data-l="Captured" style="white-space:nowrap">${fd(i.captured)}</td><td data-l="In pipeline">${c?esc(c.title):""}</td><td>${c?"":`<button class="btn sm" type="button" data-conv="${esc(i.id)}">To pipeline</button>`}</td></tr>`}).join("")||'<tr><td colspan="10" class="empty">No ideas match.</td></tr>'}</tbody></table></div>`}
+
+function pillars(){const t=today();return `<div class="head"><div><h1>Content pillars</h1><p class="lede">The themes behind every post. Counts roll up from the ideas and content linked to each pillar.</p></div><button class="btn pri" type="button" data-new="pillars">+ Pillar</button></div>
+ <div class="pg">${S.pillars.slice().sort(sortT).map(p=>{const cs=S.content.filter(c=>c.pillar===p.id);const es=cs.map(c=>roll(c.id).eng).filter(x=>x!=null);return `<article class="pc" data-id="${esc(p.id)}" data-c="pillars" tabindex="0"><div style="display:flex;justify-content:space-between;gap:10px;align-items:start"><h2>${esc(p.name)}</h2><span class="chip ${p.status==="Active"?"ok":"on"}">${esc(p.status||"")}</span></div><p class="q">${esc(p.promise||"")}</p><dl><dt>Themes</dt><dd>${esc(p.themes||"")}</dd><dt>Default CTA</dt><dd>${esc(p.cta||"")}</dd><dt>Formats</dt><dd>${esc((p.formats||[]).join(", "))}</dd><dt>Review</dt><dd>${fd(p.review)}${p.review&&p.review<t?' <span class="chip on">Due</span>':""}</dd></dl><div class="rl"><div><b>${S.ideas.filter(i=>i.pillar===p.id).length}</b>Ideas</div><div><b>${cs.length}</b>Content</div><div><b>${cs.filter(c=>c.status==="Published").length}</b>Published</div><div><b>${es.length?pct(es.reduce((a,b)=>a+b,0)/es.length):"–"}</b>Avg eng.</div></div></article>`}).join("")||'<p class="empty">No pillars yet.</p>'}</div>`}
+
+function performance(){const L=S.perf.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+ return `<div class="head"><div><h1>Performance log</h1><p class="lede">One row per snapshot (for example TikTok at 48 hours). Engagement is worked out for you and rolls up to each content item.</p></div><button class="btn pri" type="button" data-new="perf">+ Snapshot</button></div>
+ <section>${scorecard()}</section>
+ <section class="sec"><div class="sh"><h2>All snapshots</h2><button class="btn exp" type="button" data-exp="perf" hidden>Export CSV</button></div><div class="panel scroll"><table class="stack"><thead><tr><th>Snapshot</th><th>Content</th><th>Platform</th><th>Date</th><th class="n">Views</th><th class="n">Reach</th><th class="n">Likes</th><th class="n">Comments</th><th class="n">Shares</th><th class="n">Saves</th><th class="n">Clicks</th><th class="n">Followers</th><th class="n">Leads</th><th class="n">Watch %</th><th class="n">Eng.</th></tr></thead><tbody>${L.map(p=>`<tr data-id="${esc(p.id)}" data-c="perf"><td class="tt">${esc(p.name)}</td><td data-l="Content">${esc(cName(p.content))}</td><td data-l="Platform">${esc(p.platform||"")}</td><td data-l="Date" style="white-space:nowrap">${fd(p.date)}</td>${["views","reach","likes","comments","shares","saves","clicks","followers","leads"].map(k=>`<td class="n" data-l="${k[0].toUpperCase()+k.slice(1)}">${p[k]!==""&&p[k]!=null?fmtN(num(p[k])):""}</td>`).join("")}<td class="n" data-l="Watch %">${num(p.watch)?esc(p.watch)+"%":"–"}</td><td class="n" data-l="Engagement"><b>${pct(eng(p))}</b></td></tr>`).join("")||'<tr><td colspan="15" class="empty">No snapshots yet.</td></tr>'}</tbody></table></div></section>`}
+
+const VIEWS={dashboard,pipeline,calendar,clients,talent,payments,reports,ideas,pillars,performance};
+function view(){const h=location.hash.slice(1);return VIEWS[h]?h:"dashboard"}
+function render(){const v=view();const m=$("#main");const ae=document.activeElement&&document.activeElement.id;const pos=ae==="q"?document.activeElement.selectionStart:null;
+ const ready=Object.keys(COLS).every(k=>got[k]);
+ m.innerHTML=(offline?'<div class="note">This workspace keeps its data in Claude. Open it while signed in to Claude to load and save your content.</div>':"")+(ready||S.content.length?"":'<p class="empty">Loading your workspace…</p>')+VIEWS[v]()+'<p class="foot">Sample rows from the original template are fictional examples, not live campaigns. Edit or delete them freely.</p>';
+ document.querySelectorAll("#nav a").forEach(a=>{if(a.getAttribute("href")==="#"+v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+ if(dl)document.querySelectorAll(".exp").forEach(b=>b.hidden=false);
+ if(ae==="q"){const q=$("#q");q.focus();if(pos!=null)q.setSelectionRange(pos,pos)}}
+
+/* ---------- editor ---------- */
+let edit=null;
+function openEd(col,obj,isNew){edit={col,id:obj.id,isNew};const sc=SCHEMA[col];
+ const field=([k,lab,type,o])=>{const v=obj[k];const w=(o&&o.w)||type==="textarea"||type==="multi"?" w":"";const id="f_"+k;
+  if(type==="select")return `<label class="${w}" for="${id}">${lab}<select id="${id}" name="${k}">${opts(o,v,"–")}</select></label>`;
+  if(type==="ref"){const L=S[o].slice().sort(sortT);const loose=v&&!L.some(x=>x.id===v);return `<label class="${w}" for="${id}">${lab}<select id="${id}" name="${k}"><option value="">–</option>${loose?`<option value="${esc(v)}" selected>${esc(v)} (no profile)</option>`:""}${L.map(x=>`<option value="${esc(x.id)}"${x.id===v?" selected":""}>${esc(x.title||x.name||x.number)}</option>`).join("")}</select></label>`}
+  if(type==="multi")return `<fieldset class="w"><legend>${lab}</legend>${o.map(x=>`<label><input type="checkbox" name="${k}" value="${esc(x)}"${(v||[]).includes(x)?" checked":""}>${esc(x)}</label>`).join("")}</fieldset>`;
+  if(type==="textarea")return `<label class="w" for="${id}">${lab}<textarea id="${id}" name="${k}">${esc(v)}</textarea></label>`;
+  return `<label class="${w.trim()}" for="${id}">${lab}${o&&o.req?" *":""}<input id="${id}" name="${k}" type="${type}"${type==="number"?' inputmode="decimal" step="any" min="0"':""}${o&&o.req?" required":""} value="${esc(v)}"></label>`};
+ let extra="";if(col==="perf"&&!isNew)extra=`<p class="calc w">Engagement for this snapshot: <b>${pct(eng(obj))}</b></p>`;
+ if(col==="content"&&!isNew){const r=roll(obj.id);extra=`<p class="calc w">${r.n} performance snapshot${r.n===1?"":"s"} · avg engagement <b>${pct(r.eng)}</b> · ${fmtN(r.views)} views${obj.idea?` · from idea “${esc(iName(obj.idea))}”`:""}</p>`}
+ $("#frm").innerHTML=`<div class="dh"><h2>${isNew?"New "+sc.label:"Edit "+sc.label}</h2><button type="button" id="xB" aria-label="Close">×</button></div><div class="fm">${sc.f.map(field).join("")}${extra}</div><div class="df">${isNew?"":'<button class="btn del" type="button" id="delB">Delete</button>'}${col==="content"&&!isNew?'<button class="btn" type="button" id="logB">+ Log performance</button>':""}<span class="sp"></span><button class="btn" type="button" id="cB">Cancel</button><button class="btn pri" type="submit">Save</button></div>`;
+ const d=$("#dlg");try{d.showModal()}catch(e){d.setAttribute("open","")}
+ $("#xB").onclick=$("#cB").onclick=()=>d.close();
+ if($("#delB"))$("#delB").onclick=()=>{d.close();remove(col,obj.id)};
+ if($("#logB"))$("#logB").onclick=()=>{d.close();openEd("perf",{id:uid("s"),name:obj.title+" — ",content:obj.id,date:today()},true)};
+ if(col==="content"){const tl=$("#f_talent"),fe=$("#f_fee");if(tl&&fe)tl.addEventListener("change",()=>{const p=byId("talent",tl.value);if(p&&p.rate&&!fe.value)fe.value=p.rate});
+  const fs=$("#f_feeStatus"),po=$("#f_feePaidOn");if(fs&&po)fs.addEventListener("change",()=>{if(fs.value==="Paid"&&!po.value)po.value=today()})}
+ if(col==="invoices"){const s=$("#f_status"),p=$("#f_paidOn");if(s&&p)s.addEventListener("change",()=>{if(s.value==="Paid"&&!p.value)p.value=today()})}
+ const first=$("#frm input,#frm select");if(first&&isNew)first.focus()}
+$("#frm").addEventListener("submit",async e=>{e.preventDefault();const f=e.target;const sc=SCHEMA[edit.col];const prev=byId(edit.col,edit.id)||{};const o={...prev,id:edit.id};
+ for(const [k,,type] of sc.f){if(type==="multi")o[k]=[...f.querySelectorAll(`input[name="${k}"]:checked`)].map(x=>x.value);else{const el=f.elements[k];let v=el?el.value.trim():"";if(type==="number")v=v===""?"":Number(v);o[k]=v}}
+ const req=sc.f.find(x=>x[3]&&x[3].req);if(req&&!o[req[0]]){toast(req[1]+" is required");return}
+ $("#dlg").close();if(await save(edit.col,o))toast("Saved")});
+
+function convert(iid){const i=byId("ideas",iid);if(!i)return;const p=byId("pillars",i.pillar);
+ openEd("content",{id:uid("c"),title:i.title,status:"Brief",pillar:i.pillar||"",idea:i.id,format:i.format||"",platforms:i.platforms||[],hook:i.hook||"",cta:i.cta||(p&&p.cta)||"",approval:"Not sent",language:"English",feeStatus:"Unpaid",notes:i.angle?"Angle: "+i.angle:""},true)}
+
+/* ---------- export ---------- */
+async function exportCsv(col){if(!dl)return;const f=SCHEMA[col].f;const val=(r,[k,,t,o])=>{let v=r[k];if(t==="ref"){const x=byId(o,v);v=x?(x.title||x.name||x.number):(v||"")}if(Array.isArray(v))v=v.join(", ");return v??""};
+ const head=f.map(x=>x[1]).concat(col==="perf"?["Engagement %"]:col==="content"?["Avg engagement %"]:[]);
+ const rows=S[col].map(r=>f.map(x=>val(r,x)).concat(col==="perf"?[eng(r)==null?"":eng(r).toFixed(2)]:col==="content"?[roll(r.id).eng==null?"":roll(r.id).eng.toFixed(2)]:[]));
+ const csv=[head,...rows].map(r=>r.map(c=>{c=String(c);return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(",")).join("\n");
+ try{await dl.save({filename:"content-room-"+col+".csv",data:new Blob([csv],{type:"text/csv"})})}catch(e){toast("Export was cancelled")}}
+async function downloadReport(){const d=reportData();if(!d||!dl)return;const lg=await logoData();const css=`body{font:15px/1.5 Helvetica,Arial,sans-serif;color:#2b0a12;max-width:900px;margin:32px auto;padding:0 20px}h2{color:#5C0F1F;margin:0;font-size:24px}.rh{display:flex;align-items:center;gap:14px;border-bottom:3px solid #5C0F1F;padding-bottom:14px;margin-bottom:18px}.rh img{width:56px;height:56px;border-radius:50%}.mini{color:#7a5d61;font-size:13px}.figs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 18px}.fg{background:#F5EDE1;border-radius:10px;padding:10px 12px}.fg span{display:block;color:#7a5d61;font-size:13px}.fig-n{font-size:22px;font-weight:700}table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{text-align:left;padding:8px;border-bottom:1px solid #e3d4c2}th{color:#7a5d61}.n{text-align:right}`;
+ const html=`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${esc(d.cl.name)} report ${esc(mLabel(d.m))}</title><style>${css}</style></head><body>${reportHTML(d,lg?`<img src="${lg}" alt="Content Room">`:"")}</body></html>`;
+ const name=("content-room-"+d.cl.name+"-"+(d.m||"all-time")).toLowerCase().replace(/[^a-z0-9]+/g,"-")+".html";
+ try{await dl.save({filename:name,data:new Blob([html],{type:"text/html"})})}catch(e){toast("Download was cancelled")}}
+
+/* ---------- events ---------- */
+const main=$("#main");
+async function quick(col,id,patch,msg){const o=byId(col,id);if(!o)return;const before={...o};if(await save(col,{...o,...patch}))toast(msg,()=>save(col,before))}
+main.addEventListener("click",e=>{const t=e.target;const g=s=>t.closest(s);let x;
+ if(x=g("[data-new]")){newItem(x.dataset.new);return}
+ if(x=g("[data-conv]")){convert(x.dataset.conv);return}
+ if(x=g("[data-pv]")){ui.pv=x.dataset.pv;render();return}
+ if(x=g("[data-exp]")){exportCsv(x.dataset.exp);return}
+ if(x=g("[data-cal]")){const k=Number(x.dataset.cal);if(!k){ui.calY=new Date().getFullYear();ui.calM=new Date().getMonth()}else{const d=new Date(ui.calY,ui.calM+k,1);ui.calY=d.getFullYear();ui.calM=d.getMonth()}render();return}
+ if(x=g("[data-back]")){ui[x.dataset.back]="";render();scrollTo(0,0);return}
+ if(x=g("[data-edit]")){const o=byId(x.dataset.edit,x.dataset.eid);if(o)openEd(x.dataset.edit,o,false);return}
+ if(x=g("[data-report]")){ui.rc=x.dataset.report;ui.rm="";location.hash="reports";return}
+ if(x=g("[data-newfor]")){const cl=byId("clients",x.dataset.newfor);openEd("content",{id:uid("c"),status:"Brief",approval:"Not sent",language:"English",feeStatus:"Unpaid",platforms:[],client:x.dataset.newfor,usage:"Organic only"},true);return}
+ if(x=g("[data-newinv]")){newItem("invoices",{client:x.dataset.newinv,amount:(byId("clients",x.dataset.newinv)||{}).retainer||""});return}
+ if(x=g("[data-invpaid]")){quick("invoices",x.dataset.invpaid,{status:"Paid",paidOn:today()},"Invoice marked paid");return}
+ if(x=g("[data-feepaid]")){quick("content",x.dataset.feepaid,{feeStatus:"Paid",feePaidOn:today()},"Creator fee marked paid");return}
+ if(t.id==="copyR"){const d=reportData();if(d)navigator.clipboard.writeText(reportText(d)).then(()=>toast("Summary copied"),()=>toast("Couldn't copy here"));return}
+ if(t.id==="dlR"){downloadReport();return}
+ if(x=g("[data-open-client]")){ui.csel=x.dataset.openClient;render();scrollTo(0,0);return}
+ if(x=g("[data-open-talent]")){ui.tsel=x.dataset.openTalent;render();scrollTo(0,0);return}
+ if(g("a,button:not(.kc):not(.ev),select,input"))return;
+ if(x=g("[data-id][data-c]")){const o=byId(x.dataset.c,x.dataset.id);if(o)openEd(x.dataset.c,o,false)}});
+main.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches(".pc,[data-c].t")){e.target.click()}});
+main.addEventListener("input",e=>{if(e.target.id==="q"){ui.q=e.target.value;render()}});
+main.addEventListener("change",e=>{const m={fClient:"client",fStatus:"status",fOwner:"owner",fIst:"ist",fIpil:"ipil",rC:"rc",rM:"rm"}[e.target.id];if(m){ui[m]=e.target.value;render()}});
+let dragId=null;
+main.addEventListener("dragstart",e=>{const k=e.target.closest(".kc");if(!k)return;dragId=k.dataset.id;k.classList.add("drag");e.dataTransfer.effectAllowed="move";try{e.dataTransfer.setData("text/plain",dragId)}catch(_){}});
+main.addEventListener("dragend",e=>{const k=e.target.closest(".kc");if(k)k.classList.remove("drag");document.querySelectorAll(".col.over").forEach(c=>c.classList.remove("over"))});
+main.addEventListener("dragover",e=>{const c=e.target.closest(".col");if(c&&dragId){e.preventDefault();document.querySelectorAll(".col.over").forEach(x=>x!==c&&x.classList.remove("over"));c.classList.add("over")}});
+main.addEventListener("drop",e=>{const c=e.target.closest(".col");if(!c||!dragId)return;e.preventDefault();const o=byId("content",dragId);dragId=null;if(o&&o.status!==c.dataset.st){const prev=o.status;save("content",{...o,status:c.dataset.st}).then(ok=>ok&&toast("Moved to "+c.dataset.st,()=>save("content",{...byId("content",o.id),status:prev})))}else render()});
+function newItem(col,extra){const t=today();const base={content:{status:"Brief",approval:"Not sent",language:"English",feeStatus:"Unpaid",platforms:[],brief:[]},ideas:{status:"Inbox",captured:t,platforms:[]},pillars:{status:"Active",formats:[]},perf:{date:t},clients:{status:"Active",billing:"Per job"},talent:{status:"Active",payMethod:"M-Pesa",platforms:[]},invoices:{status:"Draft",issued:t,dueDate:addDays(t,14),number:"CR-"+String(S.invoices.length+1).padStart(3,"0")}}[col];openEd(col,{id:uid(col[0]),...base,...(extra||{})},true)}
+$("#newBtn").onclick=()=>newItem({ideas:"ideas",pillars:"pillars",performance:"perf",clients:"clients",talent:"talent",payments:"invoices"}[view()]||"content");
+window.addEventListener("hashchange",()=>{render();scrollTo(0,0)});
+
+/* ---------- data ---------- */
+render();
+const sync=$("#sync");
+(async()=>{const timer=setTimeout(()=>{if(!Object.keys(COLS).every(k=>got[k]))sync.textContent="Saved data can't be reached yet"},10000);
+ try{db=await window.claude?.use?.("db")}catch(e){db=null}
+ if(!db){clearTimeout(timer);offline=true;Object.keys(COLS).forEach(k=>got[k]=true);sync.textContent="Not connected";render();return}
+ for(const k of Object.keys(COLS)){db.collection(COLS[k]).onSnapshot(snap=>{S[k]=snap.docs.map(d=>({...d.data(),id:d.id}));if(!snap.metadata.fromCache)got[k]=true;if(Object.keys(COLS).every(x=>got[x])){clearTimeout(timer);sync.textContent="All changes saved"}render()},err=>{clearTimeout(timer);sync.textContent="Couldn't load saved data";got[k]=true;render()})}
+ try{dl=await window.claude.use("downloads");if(dl)render()}catch(e){dl=null}
+ try{const u=await window.claude.use("user");if(u&&u.can){const w=await u.can("data.write");if(w===false){readOnly=true;sync.textContent="View only"}}}catch(e){}
+})();
+}
+</script>
+</body>
+</html>
